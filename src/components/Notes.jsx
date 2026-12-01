@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NoteCard from './NoteCard.jsx'
 
-function Notes() {
-  const [notes, setNotes] = useState(() => {
-    const savedNotes = localStorage.getItem('notes')
+const API_URL = import.meta.env.VITE_API_URL
 
-    return savedNotes
-      ? JSON.parse(savedNotes)
-      : [
-          { id: 1, title: 'Review map and filter', body: 'Redo the TodoMVC steps without looking at the guide.' },
-          { id: 2, title: 'Prepare for the quiz', body: 'Practice writing one handler for many inputs.' },
-        ]
-  })
+function Notes() {
+  const [notes, setNotes] = useState([])
   const [formData, setFormData] = useState(() => {
     const savedDraft = localStorage.getItem('draft')
 
@@ -23,8 +16,14 @@ function Notes() {
   const titleRef = useRef(null)
 
   useEffect(() => {
-    localStorage.setItem('notes', JSON.stringify(notes))
-  }, [notes])
+    async function loadNotes() {
+      const res = await fetch(API_URL + '/notes')
+      const data = await res.json()
+      setNotes(data)
+    }
+
+    loadNotes()
+  }, [])
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -119,7 +118,6 @@ function Notes() {
         <h2 className="mb-6 text-3xl">All notes</h2>
 
         <ul className="grid grid-cols-3 items-start gap-5">
-                 
           {visibleNotes.map((note) => (
             <li key={note.id} className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
               <NoteCard
